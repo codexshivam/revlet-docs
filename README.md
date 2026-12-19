@@ -73,6 +73,7 @@ For how these workspaces communicate in production, see [Five-Workspace Architec
 - [Draft-Only Mail MCP Integration Guide](guides/mail-mcp.md) ([canonical](https://revlet.me/docs/mail-mcp/))
 - [Zero-Downtime Migration with Revlet Migrator](guides/zero-downtime-migration.md) ([canonical](https://revlet.me/docs/zero-downtime-migration/))
 - [Compliance Tools, Legal Holds, eDiscovery & SIEM](guides/compliance-and-legal-holds.md) ([canonical](https://revlet.me/docs/compliance-and-legal-holds/))
+- [Troubleshooting & Error Resolution Guide](guides/troubleshooting-and-errors.md) ([canonical](https://revlet.me/docs/troubleshooting-and-errors/))
 
 ### Product & Engineering Articles
 - [What Is Revlet? Business Email, Shared Inboxes & Mail MCP Explained](blog/what-is-revlet-business-email.md)
