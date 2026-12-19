@@ -20,11 +20,11 @@ This Data Retention Schedule defines how long Revlet Platform ("Revlet", "we", "
 |--------------|---------------------|-----------------|-----------------|---------------------------|
 | Auth identity (UID, email, phone, photo) | Firebase Auth | Until account deletion | `adminAuth.deleteUser(uid)` | Contract performance |
 | User profile (displayName, theme, timezone, locale) | `/users/{uid}` | Until account deletion | Document delete in batch ops | Contract performance |
-| MFA secrets (TOTP seed, passkeys, secondary email) | `/users/{uid}/privateMfa` | Until account deletion | Document delete in batch ops | Contract performance |
+| MFA secrets (TOTP seed, passkeys, secondary email) | Server-only MFA store | Until account deletion | Document delete in batch ops | Contract performance |
 | MFA challenges | `/users/{uid}/mfaChallenges` | Until consumed or expired | TTL (Firestore override) | Security |
 | Organization metadata (name, domain, contact) | `/organizations/{orgId}` | Until org deletion | Org-controlled (controller decision) | Contract performance |
 | Team memberships & permissions | `/organizations/{orgId}/members/{uid}` | Until member removal | Document delete on leave/erasure | Contract performance |
-| Team audit logs (Paid tier) | `/organizations/{orgId}/teamAuditLogs` | **365 days** | Firestore TTL (`expireAt` field override) | Legitimate interest / security |
+| Team audit logs (Paid tier) | Server-only team audit log | **365 days** | Firestore TTL (`expireAt` field override) | Legitimate interest / security |
 | Support tickets | `/supportTickets` | Anonymized on erasure | PII redacted, metadata retained | Contract / legitimate interest |
 
 ### 2.2 Email Data (Stalwart / AWS SES / Firestore)
@@ -32,12 +32,12 @@ This Data Retention Schedule defines how long Revlet Platform ("Revlet", "we", "
 | Data Category | Store | Retention Period | Disposal Method | Legal Basis |
 |--------------|-------|-----------------|-----------------|-------------|
 | Mailbox content (messages, attachments) | Stalwart JMAP (AWS EC2 Mumbai) | Until org-controlled deletion or mailbox purge | JMAP `Email/set` destroy | Contract (org is controller) |
-| Mailbox metadata (primary email, aliases) | `/organizations/{orgId}/mailUsers` | Until member removal or org deletion | `purgeMemberMailbox` action | Contract |
+| Mailbox metadata (primary email, aliases) | Server-only mailbox directory | Until member removal or org deletion | Automated mailbox purge workflow | Contract |
 | Deleted mailbox recovery window | Stalwart / Firestore | **14 days** | Auto-purge after 14-day recovery window | Security / data minimization |
 | Spam & Trash messages | Stalwart / Cloudflare R2 | **14 days** | Daily JMAP `Email/set` destroy & R2 blob reclamation (`mail-spam-trash-retention.ts`), skipped during active Legal Hold | Security / data minimization |
-| Quarantined messages (DLP/transport) | `/organizations/{orgId}/mailQuarantine` | **90 days** | Firestore TTL (`expireAt` field override) | Legitimate interest / security |
+| Quarantined messages (DLP/transport) | Server-only quarantine store | **90 days** | Firestore TTL (`expireAt` field override) | Legitimate interest / security |
 | Outbound email (transactional) | AWS SES | AWS-controlled (SES sending logs) | AWS retention | Contract |
-| DLP rules & transport rules | `/organizations/{orgId}/mailDlpRules` | Org-controlled | Org admin deletion | Contract |
+| DLP rules & transport rules | Server-only DLP store | Org-controlled | Org admin deletion | Contract |
 | Ephemeral 21-day mail | Ephemeral mail orgs | **21 days** | `mail-ephemeral-retention.ts` purge job | User consent (opt-in) |
 | Ephemeral purge flag | System config | Disabled by default | Enable via `REVLET_ENABLE_EPHEMERAL_PURGE=true` | Owner decision |
 
@@ -56,13 +56,13 @@ This Data Retention Schedule defines how long Revlet Platform ("Revlet", "we", "
 | Data Category | Store | Retention Period | Disposal Method | Legal Basis |
 |--------------|-------|-----------------|-----------------|-------------|
 | Org entitlements & plan | RevenueCat API | RevenueCat-controlled | RevenueCat retention | Contract |
-| Processed webhook events | `/organizations/{orgId}/billingProcessedEvents` | **180 days** | Firestore TTL (`expireAt` field override) | Idempotency / legitimate interest |
+| Processed webhook events | Server-only billing event log | **180 days** | Firestore TTL (`expireAt` field override) | Idempotency / legitimate interest |
 
 ### 2.5 Security & Compliance Logs
 
 | Data Category | Store | Retention Period | Disposal Method | Legal Basis |
 |--------------|-------|-----------------|-----------------|-------------|
-| Mail audit logs (Paid tier) | `/organizations/{orgId}/mailAuditLogs` | **365 days** | Firestore TTL (`expireAt` field override) | Legitimate interest / security |
+| Mail audit logs (Paid tier) | Server-only mail audit log | **365 days** | Firestore TTL (`expireAt` field override) | Legitimate interest / security |
 | Privacy requests (DSAR) | `/privacyRequests` | Until resolved + 30 days | Firestore TTL (`expireAt` field override) | Legal obligation |
 | Security incidents | `/securityIncidents` | Until resolved | Super-admin deletion | Legitimate interest |
 | Erasure logs | `/system/erasureLogs/records` | Indefinite (anonymized) | N/A (no PII stored) | Legal obligation / audit |
@@ -82,25 +82,25 @@ The following TTL field overrides are configured in `firestore.indexes.json` and
 
 ```json
 {
-  "collectionGroup": "mailAuditLogs",
+  "scope": "Mail Audit Logs",
   "fieldPath": "expireAt",
   "ttl": true,
   "indexes": []
 },
 {
-  "collectionGroup": "teamAuditLogs",
+  "scope": "Team Audit Logs",
   "fieldPath": "expireAt",
   "ttl": true,
   "indexes": []
 },
 {
-  "collectionGroup": "billingProcessedEvents",
+  "scope": "Billing Event Deduplication",
   "fieldPath": "expireAt",
   "ttl": true,
   "indexes": []
 },
 {
-  "collectionGroup": "mailQuarantine",
+  "scope": "DLP & Transport Quarantine",
   "fieldPath": "expireAt",
   "ttl": true,
   "indexes": []
@@ -119,19 +119,19 @@ Each retention period can be overridden via environment variable:
 
 | Env Variable | Category | Default (days) |
 |--------------|----------|----------------|
-| `REVLET_RETENTION_MAIL_AUDIT_LOGS_DAYS` | mailAuditLogs | 365 |
-| `REVLET_RETENTION_TEAM_AUDIT_LOGS_DAYS` | teamAuditLogs | 365 |
-| `REVLET_RETENTION_BILLING_PROCESSED_EVENTS_DAYS` | billingProcessedEvents | 180 |
-| `REVLET_RETENTION_MAIL_QUARANTINE_DAYS` | mailQuarantine | 90 |
+| Mail Audit Logs | 365 |
+| Team Audit Logs | 365 |
+| Billing Processed Events | 180 |
+| Mail Quarantine | 90 |
 
-To disable retention for a category, set `REVLET_RETENTION_<CATEGORY>=false`.
+Organization retention overrides are managed server-side by workspace administrators.
 
 ### 3.3 Legal Hold Exception
 
 If a Legal Hold is active on an organization or mailbox:
 
 - Quarantine messages do **not** receive an `expireAt` timestamp
-- Mailbox purge is blocked (`purgeMemberMailbox` returns error)
+- Mailbox purge is blocked while an active Legal Hold applies
 - Data is retained until the hold is lifted, regardless of retention periods
 
 ### 3.4 Backfill Script

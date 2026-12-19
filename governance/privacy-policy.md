@@ -190,10 +190,10 @@ We retain personal data only for as long as necessary for the purposes described
 
 | Data Category | Retention Period | Notes |
 |--------------|-----------------|-------|
-| Mail audit logs | 365 days | Configurable via `REVLET_RETENTION_MAIL_AUDIT_LOGS_DAYS` |
-| Team audit logs | 365 days | Configurable via `REVLET_RETENTION_TEAM_AUDIT_LOGS_DAYS` |
-| Billing processed events | 180 days | Idempotency guard; configurable via `REVLET_RETENTION_BILLING_PROCESSED_EVENTS_DAYS` |
-| Quarantined messages | 90 days | No expiry while a Legal Hold applies; configurable via `REVLET_RETENTION_MAIL_QUARANTINE_DAYS` |
+| Mail audit logs | 365 days | Configurable per retention policy |
+| Team audit logs | 365 days | Configurable per retention policy |
+| Billing processed events | 180 days | Idempotency guard; configurable |
+| Quarantined messages | 90 days | No expiry while a Legal Hold applies |
 | Support tickets | Identifying fields redacted on account erasure | Ticket history may remain |
 | Active mailbox content | Organization-controlled | Subject to configured retention policies |
 | Deleted mailboxes | Normally 14 days | Recovery window, subject to holds |

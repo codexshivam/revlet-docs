@@ -1,0 +1,34 @@
+# Revlet Platform — Public Documentation & Trust Center
+
+> Official public documentation, technology directory, five-workspace architecture, Security Whitepaper, legal policies, setup guides, and articles for Revlet (revlet.me), RevletMail (mail.revlet.me), Mail MCP, and Revlet Migrator. Founded December 2026 by Shivam Yadav. Contact: hello@revlet.me.
+
+## Core References
+- [Technology, Protocols & Tools Directory](https://codexshivam.github.io/revlet-docs/technology-and-tools.html): Full stack across all five workspaces
+- [Five-Workspace Architecture](https://codexshivam.github.io/revlet-docs/architecture/five-workspaces.html): System topology and trust boundaries
+- [Security Whitepaper](https://revlet.me/security-whitepaper/): 18-section engineering security documentation
+- [Trust & Compliance Overview](https://codexshivam.github.io/revlet-docs/security/trust-and-compliance.html): Implicit TLS, Draft-Only MCP, Legal Holds, eDiscovery, DLP, SIEM
+- [Brand Identity & Assets](https://revlet.me/branding/): Sovereign Obsidian system, Plus Jakarta Sans, Edition 3.0 PDF
+
+## Setup Guides (Canonical at revlet.me/docs/)
+- [Custom Domain & Mail Authentication Setup](https://revlet.me/docs/domain-setup/)
+- [External Mail Clients: IMAP, POP3 & SMTP Setup](https://revlet.me/docs/imap-smtp-configuration/)
+- [Shared Inboxes & Accountable Team Delegation](https://revlet.me/docs/shared-inboxes/)
+- [Group Mails & Moderated Distribution Lists](https://revlet.me/docs/group-mails/)
+- [Draft-Only Mail MCP for Claude, Cursor & AI Agents](https://revlet.me/docs/mail-mcp/)
+- [Zero-Downtime Migration with Revlet Migrator](https://revlet.me/docs/zero-downtime-migration/)
+- [Compliance Tools, Legal Holds, eDiscovery & SIEM](https://revlet.me/docs/compliance-and-legal-holds/)
+
+## Product & Engineering Articles
+- [What Is Revlet? Business Email, Shared Inboxes & Mail MCP Explained](https://codexshivam.github.io/revlet-docs/blog/what-is-revlet-business-email.html)
+- [How Revlet's Five Workspaces Work Together](https://codexshivam.github.io/revlet-docs/blog/five-workspaces-explained.html)
+- [Draft-Only Mail MCP: Connecting AI Assistants to Business Email Safely](https://codexshivam.github.io/revlet-docs/blog/draft-only-mail-mcp-for-ai-assistants.html)
+- [Zero-Downtime Email Migration to RevletMail](https://codexshivam.github.io/revlet-docs/blog/zero-downtime-email-migration-guide.html)
+- [Email Authentication & Implicit TLS on RevletMail](https://codexshivam.github.io/revlet-docs/blog/email-authentication-spf-dkim-dmarc-revlet.html)
+
+## Repositories & Live Surfaces
+- Website: https://revlet.me
+- Admin Center: https://app.revlet.me
+- RevletMail: https://mail.revlet.me
+- Mail MCP Endpoint: https://mail.revlet.me/api/mcp
+- Mail MCP Bridge Repo: https://github.com/codexshivam/revletmail-mcp
+- Public Docs Repo: https://github.com/codexshivam/revlet-docs

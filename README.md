@@ -65,7 +65,20 @@ For how these workspaces communicate in production, see [Five-Workspace Architec
 - [Breach Response Policy](governance/breach-response.md)
 - [Privacy Policy](governance/privacy-policy.md) · [Terms of Services](governance/terms-of-service.md) · [Cookie Policy](governance/cookie-policy.md) · [Refund Policy](governance/refund-policy.md)
 
-### Integration & Product Guides
-- [Mail MCP Integration Guide](guides/mail-mcp.md) — Remote Streamable HTTP (`https://mail.revlet.me/api/mcp`), OAuth 2.1 with PKCE, bearer tokens, and `Draft-Only` governance.
+### Setup & Integration Guides
+- [Custom Domain & Mail Authentication Setup](guides/domain-setup.md) ([canonical](https://revlet.me/docs/domain-setup/))
+- [External Mail Clients: IMAP, POP3 & SMTP Setup](guides/imap-smtp-configuration.md) ([canonical](https://revlet.me/docs/imap-smtp-configuration/))
+- [Shared Inboxes & Accountable Team Delegation](guides/shared-inboxes.md) ([canonical](https://revlet.me/docs/shared-inboxes/))
+- [Group Mails & Moderated Distribution Lists](guides/group-mails.md) ([canonical](https://revlet.me/docs/group-mails/))
+- [Draft-Only Mail MCP Integration Guide](guides/mail-mcp.md) ([canonical](https://revlet.me/docs/mail-mcp/))
+- [Zero-Downtime Migration with Revlet Migrator](guides/zero-downtime-migration.md) ([canonical](https://revlet.me/docs/zero-downtime-migration/))
+- [Compliance Tools, Legal Holds, eDiscovery & SIEM](guides/compliance-and-legal-holds.md) ([canonical](https://revlet.me/docs/compliance-and-legal-holds/))
+
+### Product & Engineering Articles
+- [What Is Revlet? Business Email, Shared Inboxes & Mail MCP Explained](blog/what-is-revlet-business-email.md)
+- [How Revlet's Five Workspaces Work Together](blog/five-workspaces-explained.md)
+- [Draft-Only Mail MCP: Connecting AI Assistants to Business Email Safely](blog/draft-only-mail-mcp-for-ai-assistants.md)
+- [Zero-Downtime Email Migration to RevletMail](blog/zero-downtime-email-migration-guide.md)
+- [Email Authentication & Implicit TLS on RevletMail](blog/email-authentication-spf-dkim-dmarc-revlet.md)
 - [Brand Identity & Guidelines](brand/branding-overview.md) — Sovereign Obsidian palette, `Plus Jakarta Sans` typography, and official links to [revlet.me/branding/](https://revlet.me/branding/).
 - **Live Step-by-Step Guides:** [revlet.me/docs/](https://revlet.me/docs/) (Domain Setup, IMAP/SMTP Configuration, Shared Inboxes, Group Mails, Compliance & Legal Holds, Zero-Downtime Migration, Mail MCP).

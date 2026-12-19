@@ -48,7 +48,7 @@ The security model is built on the following principles:
 | Marketing site | Cloudflare Workers Static Assets | revlet.me |
 | Authentication | Firebase Auth | User identity, email/password, session management |
 | Database | Firestore (Native, asia-south1) | Organizations, users, teams, audit logs, mail metadata |
-| Mail server | Stalwart (self-hosted, AWS EC2 Mumbai) | SMTP/IMAP mailbox storage and delivery |
+| Mail server | Stalwart Mail Server (AWS `ap-south-1`) | SMTP/IMAP mailbox storage and delivery |
 | Email sending | AWS SES (ap-south-1) | Transactional email delivery |
 | Revlet Migrator | Background workers, Upstash Redis and Firebase Storage | Job coordination, archive staging and JMAP import |
 | Object storage | Cloudflare R2 | Email attachments, backups |
@@ -62,10 +62,10 @@ The security model is built on the following principles:
 ### 3.1 User Authentication
 
 Authentication is handled by Firebase Authentication:
-- Email/password authentication with Firebase's built-in password hashing (scrypt)
+- Email/password authentication backed by managed adaptive key-derivation hashing
 - Multi-factor authentication (MFA) support including TOTP (time-based one-time passwords) and passkeys (WebAuthn)
 - Session management via Firebase ID tokens and refresh tokens
-- The shared organization helper uses `verifyIdToken(idToken, true)` for administrator actions.
+- Administrator actions enforce live token-revocation verification on every request.
 
 ### 3.2 MFA Architecture
 
@@ -77,7 +77,7 @@ The platform implements three MFA-related token types, each with a dedicated cry
 | MFA Session | Persist MFA-verified session | 14 days | HMAC-SHA256 with dedicated key |
 | OTP Verification | Verify TOTP enrollment | Session-bound | HMAC-SHA256 with dedicated key |
 
-Each token type uses a unique HKDF-derived signing key with a purpose-specific salt (`revlet-mfa-salt:${purpose}`). Legacy tokens signed with the previous static salt (`revlet-stepup-salt`) are accepted during a dual-verify migration window.
+Each token class uses a dedicated HKDF-SHA256 signing key derived with a purpose-scoped context string so tokens cannot be replayed across security boundaries.
 
 ### 3.3 Session security
 
@@ -154,9 +154,9 @@ Sensitive actions use server-side authorization, input validation, rate limits a
 | `/api/auth/mfa` | Bearer token + rate limit (10 req/min/UID) |
 | `/api/billing/revenuecat/webhook` | Bearer token auth + content-type validation + timestamp validation |
 | `/api/cron/schedule-run` | `CRON_SECRET` only (other secrets removed) |
-| `/api/mail/v1/mta-hook` | `STALWART_MTA_HOOK_SECRET` bearer auth |
-| `/api/mail/v1/sns-bounce` | SNS signature verification + URL allowlisting |
-| `/api/mail/v1/governance` | `REVLET_MAIL_INTERNAL_SECRET` bearer auth |
+| Mail transport hook | Dedicated bearer secret (constant-time comparison) |
+| Bounce notification webhook | Cryptographic SNS signature verification + topic allowlisting |
+| Mail governance sync | Dedicated service-to-service bearer secret |
 | `/api/privacy/dsar` | Public JSON endpoint + Turnstile + rate limit (5/hr/IP) |
 
 ### 6.3 Webhook Security
@@ -314,7 +314,7 @@ After verification, use Complete and Purge in the Admin Center and revoke tempor
 
 ### 12.1 Mail Flow
 
-- Inbound email processed by Stalwart mail server (self-hosted, AWS Mumbai)
+- Inbound email processed by Stalwart Mail Server (AWS `ap-south-1`)
 - Outbound email sent via AWS SES
 - Mail domains bound to organizations via `mailDomainBindings` collection
 - Sender authorization verified against mailbox ownership or shared mailbox delegation
