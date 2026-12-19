@@ -17,6 +17,7 @@
 - [Draft-Only Mail MCP for Claude, Cursor & AI Agents](https://revlet.me/docs/mail-mcp/)
 - [Zero-Downtime Migration with Revlet Migrator](https://revlet.me/docs/zero-downtime-migration/)
 - [Compliance Tools, Legal Holds, eDiscovery & SIEM](https://revlet.me/docs/compliance-and-legal-holds/)
+- [Troubleshooting & Error Resolution Guide](https://revlet.me/docs/troubleshooting-and-errors/)
 
 ## Product & Engineering Articles
 - [What Is Revlet? Business Email, Shared Inboxes & Mail MCP Explained](https://codexshivam.github.io/revlet-docs/blog/what-is-revlet-business-email.html)
