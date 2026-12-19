@@ -7,6 +7,14 @@ Use RevletMail Pro's built-in Legal Holds, header-intact eDiscovery exports, out
 - **Category:** Governance
 - **Canonical Guide:** [https://revlet.me/docs/compliance-and-legal-holds/](https://revlet.me/docs/compliance-and-legal-holds/)
 
+```mermaid
+xychart-beta
+  title "Compliance & Retention Windows (Days)"
+  x-axis ["Trash Auto-Purge", "Mailbox Recovery", "DLP Quarantine", "SIEM Audit Logs"]
+  y-axis "Days" 0 --> 380
+  bar [14, 14, 90, 365]
+```
+
 ---
 
 ## What is included on Standard vs. Pro
