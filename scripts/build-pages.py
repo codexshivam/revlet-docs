@@ -18,6 +18,7 @@ CANONICAL_OVERRIDES = {
     'guides/mail-mcp.md': 'https://revlet.me/docs/mail-mcp/',
     'guides/zero-downtime-migration.md': 'https://revlet.me/docs/zero-downtime-migration/',
     'guides/compliance-and-legal-holds.md': 'https://revlet.me/docs/compliance-and-legal-holds/',
+    'guides/troubleshooting-and-errors.md': 'https://revlet.me/docs/troubleshooting-and-errors/',
     'security/security-whitepaper.md': 'https://revlet.me/security-whitepaper/',
     'governance/privacy-policy.md': 'https://revlet.me/privacy/',
     'governance/terms-of-service.md': 'https://revlet.me/terms/',
@@ -55,10 +56,15 @@ def md_to_html(md):
         if ln.strip().startswith('```'):
             close_list()
             if not in_code:
+                lang = ln.strip()[3:].strip().lower()
                 in_code = True; code_buf = []
             else:
-                out.append('<pre><code>' + html.escape('\n'.join(code_buf)) + '</code></pre>')
+                if lang == 'mermaid':
+                    out.append('<pre class="mermaid">' + html.escape('\n'.join(code_buf)) + '</pre>')
+                else:
+                    out.append('<pre><code>' + html.escape('\n'.join(code_buf)) + '</code></pre>')
                 in_code = False
+                lang = ''
             i += 1; continue
         if in_code:
             code_buf.append(ln); i += 1; continue
@@ -138,6 +144,7 @@ for dp, _, fns in os.walk('.'):
         out_path = os.path.join(OUT, out_rel)
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         raw = open(rel, encoding='utf-8').read()
+        assert raw.strip(), f'Blank markdown file detected: {rel}'
         m_t = re.search(r'^#\s+(.+)$', raw, re.M)
         title = m_t.group(1).strip() if m_t else 'Revlet Documentation'
         desc = f"{title} — Official documentation and technical reference for Revlet, RevletMail, Mail MCP, and Revlet Migrator."
@@ -179,6 +186,7 @@ for dp, _, fns in os.walk('.'):
 <header><nav><a href="{BASE}/">Revlet Docs</a><div class="links"><a href="https://revlet.me">revlet.me</a><a href="https://revlet.me/docs/">Guides</a><a href="https://revlet.me/trust/">Trust Center</a><a href="https://github.com/codexshivam/revlet-docs">GitHub</a></div></nav></header>
 <main>{body_html}</main>
 <footer>© 2026 Revlet · Founder: Shivam Yadav · <a href="mailto:hello@revlet.me">hello@revlet.me</a></footer>
+{('<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>' if '<pre class="mermaid">' in body_html else '')}
 </body>
 </html>'''
         open(out_path, 'w', encoding='utf-8').write(page)
