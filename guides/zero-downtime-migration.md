@@ -7,6 +7,14 @@ Migrate mailboxes, folder trees, and attachments from Google Workspace, Microsof
 - **Category:** Getting Started
 - **Canonical Guide:** [https://revlet.me/docs/zero-downtime-migration/](https://revlet.me/docs/zero-downtime-migration/)
 
+```mermaid
+flowchart LR
+  S1["1. Verify Domain & Create Mailboxes"] --> S2["2. Publish SPF, DKIM & DMARC"]
+  S2 --> S3["3. Run Initial JMAP Import (Old MX Live)"]
+  S3 --> S4["4. Switch MX to mx.revlet.me"]
+  S4 --> S5["5. Final Incremental Catch-Up"]
+```
+
 ---
 
 ## Supported migration connectors
